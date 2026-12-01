@@ -1,0 +1,6 @@
+# Optional: AI chest X-ray "second look" (TorchXRayVision). Not needed for anything else.
+# The Docker image already installs the small CPU build of torch (see backend/Dockerfile), so do NOT add a torch pin here:
+# pinning torch makes pip replace the CPU build with the multi-gigabyte CUDA build.
+#   docker compose exec backend pip install -r requirements-ai.txt
+torchxrayvision==1.5.7
+scikit-image>=0.22

@@ -3,59 +3,72 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { AuthShell } from "@/components/brand/AuthShell";
+import { ROLE_HOME } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/Button";
+import { ErrorText, Hint } from "@/components/ui/Extras";
 import { Input } from "@/components/ui/Input";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { useAuthStore } from "@/store/auth";
+import { resendVerification } from "@/lib/api";
+import { useAuthStore, type LoginResult } from "@/store/auth";
+import type { User } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isLoading, error } = useAuthStore();
+  const { login, completeMfa, logout, isLoading, error } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [retired, setRetired] = useState(false);
+  const [resent, setResent] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function go(user: User) {
+    if (user.role === "doctor") { setRetired(true); await logout(); return; }
+    router.push(user.must_change_password ? "/change-password" : user.mfa_setup_required ? "/mfa-setup" : ROLE_HOME[user.role]);
+  }
+
+  async function submitPassword(e: FormEvent) {
     e.preventDefault();
+    setRetired(false); setResent(false);
     try {
-      const user = await login(email, password);
-      const roleRoutes: Record<string, string> = {
-        doctor: "/doctor", admin: "/admin", nurse: "/nurse", reception: "/reception", patient: "/patient",
-      };
-      router.push(roleRoutes[user.role] ?? "/doctor");
-    } catch {
-      // error already captured in the store and shown below
-    }
+      const r: LoginResult = await login(email, password);
+      if (r.kind === "mfa") setMfaToken(r.mfaToken); else await go(r.user);
+    } catch { /* shown below */ }
+  }
+
+  async function submitCode(e: FormEvent) {
+    e.preventDefault();
+    try { await go(await completeMfa(mfaToken as string, code)); } catch { /* shown below */ }
+  }
+
+  if (mfaToken) {
+    return (
+      <AuthShell title="Enter your code" subtitle="Open your authenticator app and type the 6-digit code for MediTwin. Lost your phone? Use one of your recovery codes."
+        footer={<button className="font-medium text-signal hover:underline" onClick={() => { setMfaToken(null); setCode(""); }}>Back to sign in</button>}>
+        <form onSubmit={submitCode} className="flex flex-col gap-4">
+          <Input label="Code" inputMode="text" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus required />
+          <ErrorText>{error}</ErrorText>
+          <Button type="submit" isLoading={isLoading} className="mt-2 w-full">Verify and sign in</Button>
+        </form>
+      </AuthShell>
+    );
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 dark:bg-brand-900">
-      <div className="fixed right-4 top-4">
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-brand-600 dark:text-brand-100">MediTwin AI</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Predict. Prevent. Protect.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
-          <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-          <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-
-          {error && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
-
-          <Button type="submit" isLoading={isLoading} className="mt-2 w-full">
-            Sign in
-          </Button>
-        </form>
-
-        <p className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-          New here?{" "}
-          <Link href="/register" className="font-medium text-brand-500 hover:underline">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </main>
+    <AuthShell title="Sign in" subtitle="Use the account your lab gave you, or your patient account."
+      footer={<>New patient? Use the registration link from your lab, or <Link href="/register" className="font-medium text-signal hover:underline">create an account</Link>. Staff accounts are created by your administrator.</>}>
+      <form onSubmit={submitPassword} className="flex flex-col gap-4">
+        <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus autoComplete="username" />
+        <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+        <div className="-mt-2 text-right text-sm"><Link href="/forgot-password" className="font-medium text-signal hover:underline">Forgot password?</Link></div>
+        <ErrorText>{error}</ErrorText>
+        {error?.toLowerCase().includes("confirm your e-mail") && (
+          resent ? <Hint>A new link is on its way. Check your inbox.</Hint>
+            : <button type="button" className="text-left text-sm font-medium text-signal hover:underline" onClick={async () => { await resendVerification(email); setResent(true); }}>Send me a new confirmation link</button>
+        )}
+        {retired && <p role="alert" className="text-sm text-warn">Doctor accounts are no longer used. Ask your administrator for a staff account.</p>}
+        <Button type="submit" isLoading={isLoading} className="mt-2 w-full">Sign in</Button>
+      </form>
+    </AuthShell>
   );
 }

@@ -1,41 +1,43 @@
+import { Badge } from "@/components/ui/Extras";
 import type { Report } from "@/lib/api";
 
 export function ReportCard({ report }: { report: Report }) {
   const items = report.abnormal_values?.items ?? [];
   return (
-    <div className="rounded-xl border border-gray-200 p-5 dark:border-gray-800">
+    <div className="rounded-panel border border-line bg-surface p-5 shadow-panel">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-400">{new Date(report.uploaded_at).toLocaleString()}</p>
-        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-600 dark:bg-brand-900/40 dark:text-brand-100">
-          {report.language === "hi" ? "Hindi" : "English"}
-        </span>
+        <p className="text-xs text-muted">Uploaded {new Date(report.uploaded_at + "Z").toLocaleString()}</p>
+        <Badge tone="info">{report.language === "hi" ? "Hindi" : "English"}</Badge>
       </div>
-      <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">{report.ai_summary?.summary}</p>
+      <p className="mt-3 text-sm leading-relaxed text-ink/90">{report.ai_summary?.summary}</p>
 
       {items.length > 0 ? (
-        <table className="mt-4 w-full text-left text-sm">
-          <thead>
-            <tr className="text-xs text-gray-400">
-              <th className="pb-2 font-medium">Test</th>
-              <th className="pb-2 font-medium">Value</th>
-              <th className="pb-2 font-medium">Normal range</th>
-              <th className="pb-2 font-medium">What it means</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item, i) => (
-              <tr key={i} className="border-t border-gray-100 dark:border-gray-800">
-                <td className="py-2 font-medium text-gray-800 dark:text-gray-200">{item.name}</td>
-                <td className="py-2 text-red-600 dark:text-red-400">{item.value}</td>
-                <td className="py-2 text-gray-500 dark:text-gray-400">{item.normal_range}</td>
-                <td className="py-2 text-gray-600 dark:text-gray-300">{item.explanation}</td>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-[13px] text-muted">
+                <th className="pb-2 pr-4 font-medium">Test</th><th className="pb-2 pr-4 font-medium">Value</th><th className="pb-2 pr-4 font-medium">Reference range</th><th className="pb-2 font-medium">What it means</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {items.map((item, i) => (
+                <tr key={i} className="border-b border-line align-top last:border-0">
+                  <td className="py-2.5 pr-4 font-medium text-ink">{item.name}</td>
+                  <td className="py-2.5 pr-4 font-semibold text-warn">{item.value}</td>
+                  <td className="py-2.5 pr-4 text-muted">{item.normal_range}</td>
+                  <td className="py-2.5 text-ink/80">{item.explanation}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <p className="mt-3 text-xs text-brand-500">No abnormal values detected.</p>
+        <p className="mt-3 text-sm text-ok">No values outside the reference range were found.</p>
       )}
+      {report.ai_summary?.unmapped && report.ai_summary.unmapped.length > 0 && (
+        <p className="mt-3 text-xs text-muted">Not recognised, so not checked: {report.ai_summary.unmapped.join(", ")}.</p>
+      )}
+      <p className="mt-4 text-xs text-muted">{report.ai_summary?.note ?? "AI-assisted explanation. Not a diagnosis."}</p>
     </div>
   );
 }

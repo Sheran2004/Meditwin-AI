@@ -6,23 +6,16 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
+export const fieldClass =
+  "h-10 w-full rounded-control border border-line bg-surface px-3 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-muted/70 focus:border-signal focus:ring-2 focus:ring-signal/20 disabled:opacity-60";
+
 export function Input({ label, error, className, id, ...props }: InputProps) {
   const inputId = id ?? label.toLowerCase().replace(/\s+/g, "-");
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-gray-700 dark:text-gray-300">
-        {label}
-      </label>
-      <input
-        id={inputId}
-        className={clsx(
-          "rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:border-gray-700 dark:bg-brand-900/40 dark:text-gray-100",
-          error && "border-red-500 focus:border-red-500 focus:ring-red-500",
-          className
-        )}
-        {...props}
-      />
-      {error && <span className="text-xs text-red-600 dark:text-red-400">{error}</span>}
+      <label htmlFor={inputId} className="text-[13px] font-medium text-ink/80">{label}</label>
+      <input id={inputId} className={clsx(fieldClass, error && "border-crit focus:border-crit focus:ring-crit/20", className)} {...props} />
+      {error && <span className="text-xs text-crit">{error}</span>}
     </div>
   );
 }

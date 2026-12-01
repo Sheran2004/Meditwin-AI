@@ -17,16 +17,14 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    user_role = postgresql.ENUM(
-        "admin", "doctor", "patient", name="user_role", create_type=False
-    )
+    # create_type=False: we create the types explicitly below. Without it, create_table() tries
+    # to CREATE TYPE a second time and the migration fails on a fresh database.
+    user_role = postgresql.ENUM("admin", "doctor", "patient", name="user_role", create_type=False)
     risk_type = postgresql.ENUM(
-        "heart_attack", "stroke", "diabetes", "icu_admission", "readmission",
-        name="risk_type", create_type=False
+        "heart_attack", "stroke", "diabetes", "icu_admission", "readmission", name="risk_type", create_type=False
     )
-    # Create enums only once (safe if already exist)
-    op.execute("DO $$ BEGIN CREATE TYPE user_role AS ENUM ('admin', 'doctor', 'patient'); EXCEPTION WHEN duplicate_object THEN null; END $$;")
-    op.execute("DO $$ BEGIN CREATE TYPE risk_type AS ENUM ('heart_attack', 'stroke', 'diabetes', 'icu_admission', 'readmission'); EXCEPTION WHEN duplicate_object THEN null; END $$;")
+    user_role.create(op.get_bind(), checkfirst=True)
+    risk_type.create(op.get_bind(), checkfirst=True)
 
     op.create_table(
         "users",

@@ -11,7 +11,7 @@ from app.core.config import settings
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.ENVIRONMENT == "development",
+    echo=settings.SQL_ECHO,   # logs every statement WITH its values (including password hashes): development only, off by default
     pool_pre_ping=True,
 )
 

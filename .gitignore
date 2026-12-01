@@ -15,3 +15,24 @@ node_modules/
 # IDE
 .vscode/
 .idea/
+
+# --- MediTwin: never commit any of these ---
+# patients' encrypted files, uploads and local test data
+backend/app/storage/
+*.enc
+# secrets and backups
+.env.production
+.env.*.local
+*.key
+instrument.key
+backup-*.dump
+backup-*.sql
+*.dump
+# analyser bridge working folder (holds results waiting to be sent)
+spool/
+integrations/analyser-bridge/spool/
+# tools and caches
+.venv/
+.pytest_cache/
+.mypy_cache/
+*.log

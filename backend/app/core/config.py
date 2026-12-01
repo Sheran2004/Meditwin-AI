@@ -27,6 +27,24 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    SQL_ECHO: bool = False
+    # Public URLs, mail, notifications, monitoring
+    PUBLIC_BASE_URL: str = "http://localhost:3000"      # the web app's address: used in e-mail links and the QR code on reports
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""                                  # e.g. "MediTwin <no-reply@yourlab.in>"
+    TWILIO_WHATSAPP_FROM: str = ""                       # e.g. "whatsapp:+14155238886" (sandbox) or your approved sender
+    SENTRY_DSN: str = ""
+    REQUIRE_EMAIL_VERIFICATION: bool = False             # turn on in production once SMTP works
+    REQUIRE_MFA_STAFF: bool = False                      # turn on in production: staff must enrol an authenticator app
+
+    # Security
+    LOGIN_MAX_ATTEMPTS: int = 5
+    LOGIN_LOCK_MINUTES: int = 15
+    FILE_ENCRYPTION_KEY: str = ""   # Fernet key (urlsafe base64, 32 bytes). If empty a key is derived from JWT_SECRET_KEY.
+
     # CORS
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 

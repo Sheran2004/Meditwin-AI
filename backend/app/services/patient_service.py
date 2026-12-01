@@ -1,7 +1,6 @@
 """
 Patient service layer.
-Access rule: a patient can only ever see their own record; a doctor/admin
-can see any patient. This rule lives here (not scattered across routes)
+Access rule: a patient can only ever see their own record; staff can see patients. This rule lives here (not scattered across routes)
 so it's enforced consistently everywhere patients are read.
 """
 import uuid
@@ -26,7 +25,7 @@ class PatientNotFoundError(Exception):
 
 async def create_patient_profile(db: AsyncSession, user: User, data: dict) -> Patient:
     """Called once, right after a user registers with role=patient."""
-    patient = Patient(user_id=user.id, **data)
+    patient = Patient(user_id=user.id, organization_id=user.organization_id, **data)
     db.add(patient)
     await db.flush()
     db.add(AuditLog(user_id=user.id, action="patient.create", resource="patients", resource_id=str(patient.id)))
@@ -44,13 +43,15 @@ async def get_patient_or_raise(db: AsyncSession, patient_id: uuid.UUID) -> Patie
 
 
 def assert_can_access_patient(current_user: User, patient: Patient) -> None:
+    if patient.organization_id != current_user.organization_id:   # another lab's patient: behave as if it does not exist
+        raise PatientNotFoundError("Patient not found")
     if current_user.role == UserRole.PATIENT and patient.user_id != current_user.id:
         raise PatientAccessError("You can only access your own patient record")
 
 
 async def list_patients_for_user(db: AsyncSession, current_user: User) -> list[tuple[Patient, User]]:
     """Clinical/front-desk staff (doctor/nurse/reception/admin) see everyone; a patient sees only themselves."""
-    query = select(Patient, User).join(User, Patient.user_id == User.id).where(Patient.deleted_at.is_(None))
+    query = select(Patient, User).join(User, Patient.user_id == User.id).where(Patient.deleted_at.is_(None), Patient.organization_id == current_user.organization_id)
     if current_user.role == UserRole.PATIENT:
         query = query.where(Patient.user_id == current_user.id)
     result = await db.execute(query)
@@ -92,3 +93,31 @@ async def list_medical_history(db: AsyncSession, patient_id: uuid.UUID) -> list[
         select(MedicalHistory).where(MedicalHistory.patient_id == patient_id).order_by(MedicalHistory.diagnosed_at.desc())
     )
     return list(result.scalars().all())
+
+
+# ---------------- helpers used by the lab / imaging / screening modules ----------------
+
+def sex_code(gender: str | None) -> str | None:
+    """'male'/'M' -> 'M', 'female'/'F' -> 'F', anything else -> None (ranges then use the widest of both)."""
+    g = (gender or "").strip().lower()
+    if g in ("m", "male", "man", "boy"):
+        return "M"
+    if g in ("f", "female", "woman", "girl"):
+        return "F"
+    return None
+
+
+def age_years(patient: Patient) -> float | None:
+    from datetime import date
+    if not patient.date_of_birth:
+        return None
+    today = date.today()
+    d = patient.date_of_birth
+    return today.year - d.year - ((today.month, today.day) < (d.month, d.day))
+
+
+def assert_ai_consent(patient: Patient) -> None:
+    """AI features send de-identified text to an external model; they need the patient's consent."""
+    if not patient.ai_consent:
+        raise PermissionError("This patient has not consented to AI-assisted processing. "
+                              "Record consent (patient's Privacy settings, or reception) first.")

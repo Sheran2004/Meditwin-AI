@@ -1,13 +1,10 @@
 """
-Thin wrapper around the Groq API for all LLM jobs in MediTwin AI:
-  1. Report analysis: OCR'd text -> structured summary + abnormal values (EN/HI)
-  2. Clinical decision support reasoning
-  3. Drug interaction explanation
-  4. Voice command intent parsing (Voice Assistant module)
-
-Uses Groq's OpenAI-compatible chat completions API with JSON mode.
-Kept as a single client module so there's one place that owns the API key,
-model name, and JSON-output prompting discipline.
+Groq (LLM) wrapper. In MediTwin v2 the LLM is only used for language jobs:
+  1. extract_lab_values  — read OCR text of a lab report into structured {name, value, unit}
+  2. draft_lab_explanation — explain *already-computed* flags in plain English/Hindi
+  3. drug_interaction_explanation — explain the rule-based drug interaction findings
+It never decides whether a value is normal or abnormal (rules/lab_engine.py does), never sees the
+patient's name (see app/privacy.py), and everything it writes is a DRAFT that a human approves.
 """
 import json
 
@@ -15,10 +12,9 @@ from groq import Groq
 
 from app.core.config import settings
 
-_MODEL_NAME = "openai/gpt-oss-120b"  # Groq's current developer-tier production model for
-# complex structured-JSON tasks — llama-3.3-70b-versatile and llama-3.1-8b-instant were
-# moved to Enterprise-only access on Groq (confirmed via console.groq.com/docs/models);
-# this is Groq's own recommended replacement for that use case.
+# Groq's current developer-tier production model for structured-JSON tasks. llama-3.3-70b-versatile and
+# llama-3.1-8b-instant moved to Enterprise-only access on Groq (see console.groq.com/docs/models).
+_MODEL_NAME = "openai/gpt-oss-120b"
 
 
 class GroqNotConfiguredError(Exception):
@@ -27,113 +23,75 @@ class GroqNotConfiguredError(Exception):
 
 def _get_client() -> Groq:
     if not settings.GROQ_API_KEY:
-        raise GroqNotConfiguredError(
-            "GROQ_API_KEY is not set in the backend .env file. "
-            "Get a key at https://console.groq.com/keys and add it before using AI features."
-        )
-    return Groq(api_key=settings.GROQ_API_KEY)
+        raise GroqNotConfiguredError("GROQ_API_KEY is not set in the backend .env file. "
+                                     "Get a key at https://console.groq.com/keys and add it before using AI features.")
+    return Groq(api_key=settings.GROQ_API_KEY, timeout=45.0, max_retries=1)
 
 
 def _chat_json(system_prompt: str, user_prompt: str) -> dict:
-    """Calls Groq with JSON mode and returns the parsed dict. Raises GroqNotConfiguredError if no key."""
-    client = _get_client()
-    completion = client.chat.completions.create(
+    completion = _get_client().chat.completions.create(
         model=_MODEL_NAME,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
+        messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
         response_format={"type": "json_object"},
-        temperature=0.3,
+        temperature=0.2,
     )
-    raw = completion.choices[0].message.content
+    raw = completion.choices[0].message.content or "{}"
     try:
-        return json.loads(raw)
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {"_raw": raw}
     except json.JSONDecodeError:
         return {"_raw": raw}
 
 
-def analyze_report_text(ocr_text: str, language: str = "en") -> dict:
+def extract_lab_values(scrubbed_text: str) -> list[dict]:
+    """Returns [{"name": str, "value": float, "unit": str|None}, ...]. Text must already be PII-scrubbed."""
+    system = ("You read OCR text of a medical lab report and extract the test results. "
+              'Return ONLY JSON: {"results":[{"name": "<test name exactly as printed>", "value": <number>, "unit": "<unit as printed or null>"}]}. '
+              "Rules: one entry per test; value must be a single number; skip anything non-numeric, reference ranges, "
+              "dates, ages and page headers; NEVER invent or guess a value that is not in the text.")
+    data = _chat_json(system, "REPORT TEXT:\n" + scrubbed_text[:14000])
+    out = []
+    for r in data.get("results", []) if isinstance(data.get("results"), list) else []:
+        try:
+            out.append({"name": str(r["name"])[:80], "value": float(r["value"]), "unit": (str(r["unit"])[:30] if r.get("unit") else None)})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def draft_lab_explanation(results: list[dict], language: str = "en", age: float | None = None, sex: str | None = None) -> dict:
     """
-    Returns:
-        {
-          "summary": "plain-language summary",
-          "abnormal_values": [{"name": str, "value": str, "normal_range": str, "explanation": str}],
-          "language": "en" | "hi"
-        }
+    results = [{code, name, value, unit, flag, ref_text, interpretation}] where `flag` was computed by software.
+    Returns {"summary": str, "items": [{"code","text"}], "when_to_seek_care": str}.
     """
-    lang_instruction = "Respond in Hindi (Devanagari script)." if language == "hi" else "Respond in English."
-
-    system_prompt = f"""You are a medical report analysis assistant helping a patient understand their lab report.
-{lang_instruction}
-Return ONLY valid JSON matching exactly this shape:
-{{
-  "summary": "2-4 sentence plain-language summary of the overall report",
-  "abnormal_values": [
-    {{"name": "test name", "value": "the reported value", "normal_range": "normal range for this test", "explanation": "one sentence on what this means for the patient"}}
-  ]
-}}
-If no values are abnormal, return an empty list for "abnormal_values". Do not invent values not present in the text."""
-
-    user_prompt = f"REPORT TEXT:\n{ocr_text[:12000]}"
-
-    parsed = _chat_json(system_prompt, user_prompt)
-    if "_raw" in parsed:
-        parsed = {"summary": parsed["_raw"], "abnormal_values": []}
-    parsed["language"] = language
-    return parsed
-
-
-def clinical_decision_support(symptoms: str, patient_context: str = "") -> dict:
-    """Used by the Clinical Decision Support module."""
-    system_prompt = """You are assisting a doctor with a clinical decision support suggestion — NOT a diagnosis.
-Return ONLY valid JSON matching exactly:
-{
-  "likely_conditions": [{"condition": "name", "confidence_pct": 0-100}],
-  "recommended_tests": ["test1", "test2"],
-  "red_flags": ["warning sign that needs immediate attention, if any"],
-  "disclaimer": "This is an AI-generated suggestion for a licensed clinician's review, not a diagnosis."
-}"""
-    user_prompt = f"SYMPTOMS: {symptoms}" + (f"\nPATIENT CONTEXT: {patient_context}" if patient_context else "")
-
-    parsed = _chat_json(system_prompt, user_prompt)
-    if "_raw" in parsed:
-        return {"likely_conditions": [], "recommended_tests": [], "red_flags": [], "disclaimer": parsed["_raw"]}
-    return parsed
+    lang = "Hindi (Devanagari script, simple everyday words)" if language == "hi" else "simple English"
+    system = (
+        "You help a lab technician prepare a patient-friendly explanation of blood test results. Write in " + lang + ", at about "
+        "a Class 6 reading level. STRICT RULES: (1) The flags (normal/low/high/critical) were computed by lab software — never change "
+        "them. (2) Do NOT diagnose any disease, do NOT name medicines or doses. (3) For each abnormal item, in 1-2 sentences say what "
+        "the test measures and that many things can cause such a result, and that a physician should interpret it. (4) For critical "
+        "items say the patient should seek medical attention promptly. (5) For normal items give one short reassuring sentence in the "
+        'summary only. Return ONLY JSON: {"summary": "<3-5 sentences overall>", "items": [{"code": "<code from input>", "text": '
+        '"<explanation>"}], "when_to_seek_care": "<2 sentences about warning signs / when to see a doctor soon>"}. '
+        "Include items only for abnormal or critical results.")
+    user = json.dumps({"age": age, "sex": sex, "results": results}, ensure_ascii=False)
+    data = _chat_json(system, user)
+    if "_raw" in data:
+        return {"summary": "", "items": [], "when_to_seek_care": ""}
+    valid_codes = {r["code"] for r in results}
+    items = [{"code": i["code"], "text": str(i.get("text", ""))[:600]} for i in data.get("items", [])
+             if isinstance(i, dict) and i.get("code") in valid_codes]
+    return {"summary": str(data.get("summary", ""))[:1500], "items": items, "when_to_seek_care": str(data.get("when_to_seek_care", ""))[:600]}
 
 
 def drug_interaction_explanation(drug_names: list[str], rule_based_findings: dict) -> dict:
-    """Takes the rule-based lookup result and asks the model to explain findings + suggest alternatives."""
-    system_prompt = """You are a clinical pharmacology assistant. Return ONLY valid JSON matching exactly:
-{
-  "plain_language_summary": "2-3 sentence summary of the overall risk for a doctor to skim quickly",
-  "alternative_suggestions": [{"replace": "drug name", "with": "safer alternative", "reason": "why"}],
-  "disclaimer": "This is an AI-generated aid for a licensed clinician's review, not a substitute for a full drug interaction database."
-}
-If rule_based_findings shows no interactions, alternative_suggestions can be an empty list."""
-    user_prompt = f"Medicine list: {', '.join(drug_names)}\nRule-based check found: {json.dumps(rule_based_findings)}"
-
-    parsed = _chat_json(system_prompt, user_prompt)
-    if "_raw" in parsed:
-        return {"plain_language_summary": parsed["_raw"], "alternative_suggestions": [], "disclaimer": ""}
-    return parsed
-
-
-def parse_voice_command(transcript: str, known_patient_names: list[str]) -> dict:
-    """
-    Used by the Voice Assistant module. Maps a doctor's spoken command to a structured
-    intent the frontend can act on (navigate to a patient, filter critical patients, etc.)
-    """
-    system_prompt = f"""You convert a doctor's spoken command into a structured action for a hospital dashboard.
-Known patient names in this system: {', '.join(known_patient_names) if known_patient_names else '(none loaded)'}.
-
-Return ONLY valid JSON matching exactly:
-{{
-  "intent": "show_patient" | "show_critical_patients" | "open_mri" | "compare_yesterday" | "generate_summary" | "unknown",
-  "patient_name": "matched patient name if intent is show_patient, else null",
-  "confirmation_text": "short spoken-style confirmation of what you understood"
-}}"""
-    parsed = _chat_json(system_prompt, f"COMMAND: {transcript}")
-    if "_raw" in parsed:
-        return {"intent": "unknown", "patient_name": None, "confirmation_text": "Sorry, I didn't understand that."}
-    return parsed
+    system = ('You are a pharmacology assistant. Return ONLY JSON: {"plain_language_summary": "2-3 sentences", '
+              '"alternative_suggestions": [{"replace": "drug", "with": "safer alternative to DISCUSS with a prescriber", "reason": "why"}], '
+              '"disclaimer": "AI-generated aid; a pharmacist or prescriber must confirm."} '
+              "Never tell the user to stop or change a medicine on their own. If there are no interactions, alternative_suggestions is [].")
+    data = _chat_json(system, f"Medicines: {', '.join(drug_names)}\nRule-based findings: {json.dumps(rule_based_findings)}")
+    if "_raw" in data:
+        return {"plain_language_summary": "", "alternative_suggestions": [], "disclaimer": "AI-generated aid; a pharmacist or prescriber must confirm."}
+    alts = [a for a in data.get("alternative_suggestions", []) if isinstance(a, dict) and {"replace", "with", "reason"} <= set(a)]
+    return {"plain_language_summary": str(data.get("plain_language_summary", "")), "alternative_suggestions": alts,
+            "disclaimer": str(data.get("disclaimer", "AI-generated aid; a pharmacist or prescriber must confirm."))}

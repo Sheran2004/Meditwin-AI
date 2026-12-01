@@ -8,7 +8,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     # Dockerfile CMD doesn't run migrations; this does, and binds to Render's $PORT.
-    dockerCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     healthCheckPath: /health
     envVars:
       - key: ENVIRONMENT
@@ -18,6 +18,8 @@ services:
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS        # e.g. ["https://your-app.vercel.app"]
+        sync: false
+      - key: FILE_ENCRYPTION_KEY   # optional: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
         sync: false
       - key: GROQ_API_KEY
         sync: false

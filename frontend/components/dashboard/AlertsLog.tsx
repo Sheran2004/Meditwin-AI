@@ -1,30 +1,20 @@
-import clsx from "clsx";
+import { Badge } from "@/components/ui/Extras";
+import { EmptyState } from "@/components/ui/Feedback";
 import type { AlertLog } from "@/lib/api";
 
+const LABEL: Record<string, string> = { news2: "Early-warning score", lab_critical: "Critical lab result", spo2: "Oxygen saturation", heart_rate: "Pulse", bp_systolic: "Systolic pressure", temperature: "Temperature" };
+
 export function AlertsLog({ alerts }: { alerts: AlertLog[] }) {
-  if (alerts.length === 0) {
-    return <p className="text-sm text-gray-400">No emergency alerts triggered yet.</p>;
-  }
+  if (alerts.length === 0) return <EmptyState icon="shield" title="No alerts so far">An alert is logged when a reading or a released lab result needs urgent attention.</EmptyState>;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col divide-y divide-line">
       {alerts.map((a) => (
-        <div key={a.id} className="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-800">
+        <div key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
           <div>
-            <p className="font-medium text-gray-800 dark:text-gray-200">
-              {a.trigger_vital.replace("_", " ")}: {a.threshold}
-            </p>
-            <p className="text-xs text-gray-400">{new Date(a.sent_at).toLocaleString()}</p>
+            <p className="font-medium text-ink">{LABEL[a.trigger_vital] ?? a.trigger_vital.replace("_", " ")}</p>
+            <p className="text-xs text-muted">{a.message}. {new Date(a.sent_at + "Z").toLocaleString()}</p>
           </div>
-          <span
-            className={clsx(
-              "rounded-full px-2 py-0.5 text-xs font-medium",
-              a.sent_via === "sms"
-                ? "bg-brand-50 text-brand-600 dark:bg-brand-900/40 dark:text-brand-100"
-                : "bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400"
-            )}
-          >
-            {a.sent_via === "sms" ? "SMS sent" : "Logged only"}
-          </span>
+          <Badge tone={a.sent_via === "sms" ? "info" : "neutral"}>{a.sent_via === "sms" ? "SMS sent" : "Logged only"}</Badge>
         </div>
       ))}
     </div>

@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 
+const sans = localFont({
+  src: "./fonts/InstrumentSans-Variable.woff2",
+  variable: "--font-sans",
+  weight: "400 700",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "MediTwin AI — Predict. Prevent. Protect.",
-  description: "AI-powered digital twin healthcare platform",
+  title: "MediTwin AI",
+  description: "Diagnostics workflow where AI prepares the work and people approve it.",
 };
 
 // Runs before React hydrates so the correct theme applies on first paint —
@@ -20,7 +28,7 @@ const THEME_INIT_SCRIPT = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

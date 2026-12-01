@@ -22,3 +22,12 @@ def send_emergency_sms(to_phone: str, message: str) -> str:
     client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
     msg = client.messages.create(body=message, from_=settings.TWILIO_FROM_NUMBER, to=to_phone)
     return msg.sid
+
+
+def send_whatsapp(to_phone: str, message: str) -> str:
+    """WhatsApp through Twilio. Needs TWILIO_WHATSAPP_FROM (sandbox number, or your approved WhatsApp sender)."""
+    if not (settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN and settings.TWILIO_WHATSAPP_FROM):
+        raise TwilioNotConfiguredError("WhatsApp is not configured (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM).")
+    client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
+    msg = client.messages.create(body=message, from_=settings.TWILIO_WHATSAPP_FROM, to=f"whatsapp:{to_phone}")
+    return msg.sid

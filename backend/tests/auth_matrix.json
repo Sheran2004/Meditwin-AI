@@ -1,0 +1,866 @@
+{
+ "DELETE /api/v1/admin/tests/{code}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "DELETE /api/v1/lab/orders/{order_id}/results/{result_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "DELETE /api/v1/org/signature": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "DELETE /api/v1/patients/{patient_id}/reports/{report_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/admin/audit": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/instruments": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/instruments/{inst_id}/codes": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/notifications": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/prices": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/privacy/requests": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/ranges": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/ranges/{code}/history": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/admin/users": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/analytics/overview": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/auth/me": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/billing/invoices": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "allow"
+ },
+ "GET /api/v1/billing/invoices/{invoice_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/billing/invoices/{invoice_id}/invoice.pdf": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/billing/payments/{payment_id}/receipt.pdf": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/billing/summary": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "allow"
+ },
+ "GET /api/v1/billing/unbilled/{patient_id}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "allow"
+ },
+ "GET /api/v1/imaging/questions/{modality}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/imaging/studies": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/imaging/studies/{sid}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "deny"
+ },
+ "GET /api/v1/imaging/studies/{sid}/image": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/instruments/ping": {
+  "admin": "deny",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/lab/analyser-inbox": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/lab/analyser-inbox/{mid}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/lab/orders": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/lab/orders/{order_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/lab/orders/{order_id}/label.svg": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/lab/orders/{order_id}/report.pdf": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/lab/orders/{order_id}/revisions": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/lab/panels": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/org": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/dose-passport": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/imaging": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/invoices": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/lab/orders": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/lab/trends/{code}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/reports": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/reports/{report_id}/file": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/screening/summary": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/vitals": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/patients/{patient_id}/vitals/alerts": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "GET /api/v1/platform/orgs": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/privacy/erasure-requests/mine": {
+  "admin": "deny",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "allow",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "GET /api/v1/vitals/board": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "PATCH /api/v1/admin/instruments/{inst_id}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PATCH /api/v1/admin/users/{user_id}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PATCH /api/v1/auth/me/notifications": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "PATCH /api/v1/lab/orders/{order_id}/results/{result_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PATCH /api/v1/org": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PATCH /api/v1/patients/{patient_id}": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "PATCH /api/v1/patients/{patient_id}/consent": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "PATCH /api/v1/platform/orgs/{org_id}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/instruments": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/instruments/{inst_id}/rotate-key": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/patients/{patient_id}/erasure-requests": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/patients/{patient_id}/export": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/privacy/requests/{request_id}/decide": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/ranges/confirm-all": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/ranges/{code}/confirm": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/ranges/{code}/reset": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/tests": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/users": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/users/{user_id}/reset-mfa": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/admin/users/{user_id}/reset-password": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/auth/change-password": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/auth/mfa/disable": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/auth/mfa/enable": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/auth/mfa/setup": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/billing/invoices": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "allow"
+ },
+ "POST /api/v1/billing/invoices/{invoice_id}/payments": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "allow"
+ },
+ "POST /api/v1/billing/invoices/{invoice_id}/refunds": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/billing/invoices/{invoice_id}/void": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/clinical/drug-interactions": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/imaging/studies": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/imaging/studies/{sid}/ai-second-look": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "deny"
+ },
+ "POST /api/v1/imaging/studies/{sid}/image": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "deny"
+ },
+ "POST /api/v1/imaging/studies/{sid}/override": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "deny"
+ },
+ "POST /api/v1/imaging/studies/{sid}/release": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "deny"
+ },
+ "POST /api/v1/imaging/studies/{sid}/screening": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "deny"
+ },
+ "POST /api/v1/instruments/ingest": {
+  "admin": "deny",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/analyser-inbox/{mid}/attach": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/analyser-inbox/{mid}/dismiss": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/orders": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/lab/orders/{order_id}/amend": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/orders/{order_id}/collect": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/orders/{order_id}/draft-explanation": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/orders/{order_id}/extract": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/orders/{order_id}/release": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/lab/orders/{order_id}/scan": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/org/signature": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/patients": {
+  "admin": "deny",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "allow",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/patients/register": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "allow",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "allow"
+ },
+ "POST /api/v1/patients/{patient_id}/reports": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/patients/{patient_id}/vitals": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/platform/orgs": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "POST /api/v1/privacy/erasure-requests": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/privacy/export": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "POST /api/v1/screening/idrs": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "allow",
+  "patient": "allow",
+  "radiology_tech": "allow",
+  "reception": "allow"
+ },
+ "PUT /api/v1/admin/instruments/{inst_id}/codes": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PUT /api/v1/admin/prices": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PUT /api/v1/admin/ranges/{code}": {
+  "admin": "allow",
+  "lab_tech": "deny",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ },
+ "PUT /api/v1/lab/orders/{order_id}/results": {
+  "admin": "allow",
+  "lab_tech": "allow",
+  "nurse": "deny",
+  "patient": "deny",
+  "radiology_tech": "deny",
+  "reception": "deny"
+ }
+}

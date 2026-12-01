@@ -1,0 +1,12 @@
+# Keep secrets, patients' files and local junk out of the image
+.env
+.env.*
+!.env.example
+app/storage/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+*.log

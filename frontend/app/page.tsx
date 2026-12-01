@@ -1,36 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Card } from "@/components/ui/Card";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { listPatients, type Patient } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { ROLE_HOME } from "@/components/dashboard/DashboardShell";
+import { useAuthStore } from "@/store/auth";
 
-export default function NursePatientListPage() {
-  const [patients, setPatients] = useState<Patient[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export default function RootPage() {
+  const router = useRouter();
+  const hydrate = useAuthStore((s) => s.hydrate);
 
   useEffect(() => {
-    listPatients().then(setPatients).finally(() => setIsLoading(false));
-  }, []);
+    (async () => {
+      await hydrate();
+      const u = useAuthStore.getState().user;
+      router.replace(!u ? "/login" : u.must_change_password ? "/change-password" : ROLE_HOME[u.role] ?? "/login");
+    })();
+  }, [hydrate, router]);
 
   return (
-    <DashboardShell allowedRoles={["nurse", "admin"]} title="Patients — vitals rounds">
-      {isLoading && <p className="text-sm text-gray-400">Loading patients…</p>}
-      {!isLoading && patients.length === 0 && (
-        <Card><p className="text-sm text-gray-500 dark:text-gray-400">No patient profiles yet.</p></Card>
-      )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {patients.map((p) => (
-          <Link key={p.id} href={`/nurse/patients/${p.id}`}>
-            <Card className="cursor-pointer transition-shadow hover:shadow-md">
-              <p className="font-medium text-gray-900 dark:text-gray-100">{p.full_name}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{p.blood_group ?? "—"} · {p.gender ?? "—"}</p>
-              <p className="mt-2 text-xs text-brand-500">Record vitals →</p>
-            </Card>
-          </Link>
-        ))}
-      </div>
-    </DashboardShell>
+    <main className="flex min-h-screen items-center justify-center bg-bg">
+      <p className="text-sm text-muted">Loading MediTwin AI…</p>
+    </main>
   );
 }

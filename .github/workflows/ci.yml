@@ -9,6 +9,20 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: meditwin
+          POSTGRES_PASSWORD: meditwin
+          POSTGRES_DB: meditwin_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U meditwin" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://meditwin:meditwin@localhost:5432/meditwin_test
+      JWT_SECRET_KEY: ci-test-secret
+      ENVIRONMENT: test
     defaults:
       run:
         working-directory: backend
@@ -17,14 +31,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install PyTorch (CPU-only, smaller/faster than default GPU wheel)
-        run: pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-      - name: Check imports / syntax
-        run: python -c "import app.main"
-      - name: Run tests
-        run: pytest -q || true # remove `|| true` once the test suite exists
+      - name: System packages (OCR)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
+      - name: Install dependencies (torch is optional and lazy-loaded, so CI skips it)
+        run: |
+          grep -v -i -E "^(torch|torchvision|torchxrayvision|scikit-image)" requirements.txt > requirements-ci.txt
+          pip install -r requirements-ci.txt
+      - name: Apply migrations to an empty database
+        run: alembic upgrade head
+      - name: Run tests (real PostgreSQL)
+        run: pytest -q
+      - name: Dependency audit (known vulnerabilities in the pinned packages; informational)
+        continue-on-error: true
+        run: pip install pip-audit && pip-audit -r requirements-ci.txt --no-deps --disable-pip
 
   frontend:
     runs-on: ubuntu-latest
@@ -36,9 +55,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install dependencies
-        run: npm install
-      - name: Lint
-        run: npm run lint
-      - name: Build
-        run: npm run build
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - name: Dependency audit (fails only on critical findings in production packages)
+        run: npm audit --omit=dev --audit-level=critical

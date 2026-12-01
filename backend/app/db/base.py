@@ -16,3 +16,10 @@ from app.models.report import Report  # noqa: E402, F401
 from app.models.risk_score import RiskScore  # noqa: E402, F401
 from app.models.alert import Alert  # noqa: E402, F401
 from app.models.audit_log import AuditLog  # noqa: E402, F401
+from app.models.refresh_token import RefreshToken  # noqa: E402, F401
+from app.models.lab import LabOrder, LabResult  # noqa: E402, F401
+from app.models.imaging_study import ImagingStudy  # noqa: E402, F401
+from app.models.org import (AccessionCounter, AnalyteHistory, AnalyteOverride, AuthToken, LabOrderRevision, Notification, Organization)  # noqa: E402, F401
+from app.models.billing import Invoice, InvoiceCounter, Payment, ServicePrice  # noqa: E402, F401
+from app.models.instrument import Instrument, InstrumentCode, InstrumentMessage  # noqa: E402, F401
+from app.models.privacy import ErasureRequest  # noqa: E402, F401

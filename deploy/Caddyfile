@@ -1,0 +1,17 @@
+# Caddy gets and renews HTTPS certificates by itself (Let's Encrypt). Ports 80 and 443 must be open to the internet.
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 70MB
+	}
+	reverse_proxy backend:8000
+}

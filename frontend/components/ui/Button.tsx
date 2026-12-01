@@ -2,23 +2,33 @@ import clsx from "clsx";
 import { ButtonHTMLAttributes } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "ghost";
+  variant?: "primary" | "ghost" | "subtle" | "danger";
+  size?: "md" | "sm";
   isLoading?: boolean;
 }
 
-export function Button({ variant = "primary", isLoading, className, children, disabled, ...props }: ButtonProps) {
+export function Button({ variant = "primary", size = "md", isLoading, className, children, disabled, ...props }: ButtonProps) {
   return (
     <button
       className={clsx(
-        "inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        variant === "primary" && "bg-brand-500 text-white hover:bg-brand-600",
-        variant === "ghost" && "border border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/5",
+        "inline-flex select-none items-center justify-center gap-2 rounded-control font-medium transition-[background,box-shadow,color,border-color] duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+        size === "md" ? "h-10 px-4 text-sm" : "h-8 px-3 text-[13px]",
+        variant === "primary" && "bg-signal text-signal-on shadow-sm hover:bg-signal-strong hover:text-signal-on active:translate-y-px",
+        variant === "ghost" && "border border-line bg-surface text-ink hover:bg-raised",
+        variant === "subtle" && "text-muted hover:bg-raised hover:text-ink",
+        variant === "danger" && "border border-crit/40 text-crit hover:bg-crit/10",
         className
       )}
       disabled={disabled || isLoading}
       {...props}
     >
-      {isLoading ? "Please wait..." : children}
+      {isLoading && (
+        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
+          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      )}
+      {children}
     </button>
   );
 }
